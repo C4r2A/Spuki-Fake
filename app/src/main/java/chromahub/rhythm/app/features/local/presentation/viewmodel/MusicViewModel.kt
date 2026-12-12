@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.features.local.presentation.viewmodel
 
+import chromahub.rhythm.app.core.domain.scan.MediaScanEngine
 import android.app.Activity
 import android.app.Application
 import android.content.BroadcastReceiver
@@ -616,7 +617,11 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         _songs,
         filterSettingsFlow
     ) { songs: List<Song>, settings: FilterSettings ->
-        filterSongsAsync(songs, settings.mode, settings.blacklistedIds, settings.blacklistedFolders, settings.whitelistedIds, settings.whitelistedFolders)
+        // Recordings, ringtones and chat audio are never music, even if an older scan cached them
+        val music = songs.filterNot { song ->
+            song.path?.let { MediaScanEngine.NON_MUSIC_PATH.containsMatchIn(it) } == true
+        }
+        filterSongsAsync(music, settings.mode, settings.blacklistedIds, settings.blacklistedFolders, settings.whitelistedIds, settings.whitelistedFolders)
     }.distinctUntilChanged().conflate().flowOn(Dispatchers.IO).stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, emptyList())
 
     // Paginated streams for Paging 3 Compose views

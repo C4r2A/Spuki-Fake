@@ -1,5 +1,7 @@
 package chromahub.rhythm.app.features.local.presentation.screens
 
+import chromahub.rhythm.app.util.shortTitle
+import chromahub.rhythm.app.util.shortArtist
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -128,7 +130,7 @@ fun SpukiPlaylistContent(
                         .padding(top = 16.dp, bottom = 20.dp)
                         .align(Alignment.CenterHorizontally)
                         .size(232.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(Placeholder),
                     contentAlignment = Alignment.Center
                 ) {
@@ -217,16 +219,16 @@ fun SpukiPlaylistContent(
                         .padding(start = 16.dp, end = 4.dp, top = 7.dp, bottom = 7.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Cover(song.artworkUri, Modifier.size(50.dp).background(Placeholder))
+                    Cover(song.artworkUri, Modifier.size(50.dp).clip(RoundedCornerShape(6.dp)).background(Placeholder))
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                         Text(
-                            song.title,
+                            song.shortTitle,
                             color = if (song.id == currentSongId) SpukiGreen else Color.White,
                             style = MaterialTheme.typography.bodyLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Text(song.artist, color = Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(song.shortArtist, color = Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     IconButton(onClick = { onSongMore(song) }) {
                         Icon(RhythmIcons.More, contentDescription = "Opciones de la canción", tint = Muted)

@@ -1,5 +1,8 @@
 package chromahub.rhythm.app.features.local.presentation.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import chromahub.rhythm.app.util.shortTitle
+import chromahub.rhythm.app.util.shortArtist
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -53,10 +56,15 @@ fun SpukiSearchScreen(
     onArtistClick: (Artist) -> Unit,
     onOpenLibrary: (LibraryTab) -> Unit
 ) {
+    var text0 by rememberSaveable { mutableStateOf(query) }
+    fun update(value: String) {
+        text0 = value
+        onQueryChange(value)
+    }
     var genre by remember { mutableStateOf<String?>(null) }
-    BackHandler(enabled = genre != null || query.isNotEmpty()) {
+    BackHandler(enabled = genre != null || text0.isNotEmpty()) {
         genre = null
-        onQueryChange("")
+        update("")
     }
 
     val genres = remember(songs) {
@@ -77,7 +85,7 @@ fun SpukiSearchScreen(
         }
     }
 
-    val text = query.trim()
+    val text = text0.trim()
     val searching = text.isNotEmpty() || genre != null
     val songResults = remember(songs, text, genre) {
         when {
@@ -107,10 +115,10 @@ fun SpukiSearchScreen(
         ) {
             Icon(RhythmIcons.Search, contentDescription = null, tint = Color.Black)
             Box(Modifier.weight(1f).padding(start = 10.dp)) {
-                if (query.isEmpty()) Text("¿Qué quieres escuchar?", color = Color(0xFF555555))
+                if (text0.isEmpty()) Text("¿Qué quieres escuchar?", color = Color(0xFF555555))
                 BasicTextField(
-                    value = query,
-                    onValueChange = { genre = null; onQueryChange(it) },
+                    value = text0,
+                    onValueChange = { genre = null; update(it) },
                     singleLine = true,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.Black),
                     cursorBrush = SolidColor(Color.Black),
@@ -122,7 +130,7 @@ fun SpukiSearchScreen(
                     RhythmIcons.Close,
                     contentDescription = "Borrar búsqueda",
                     tint = Color.Black,
-                    modifier = Modifier.clickable { genre = null; onQueryChange("") }
+                    modifier = Modifier.clickable { genre = null; update("") }
                 )
             }
         }
@@ -180,7 +188,7 @@ fun SpukiSearchScreen(
                 items(artistResults) { ResultRow(it.artworkUri ?: it.songs.firstOrNull()?.artworkUri, it.name, "Artista") { onArtistClick(it) } }
                 items(albumResults) { ResultRow(it.artworkUri, it.title, "Álbum • ${it.artist}") { onAlbumClick(it) } }
                 items(playlistResults) { ResultRow(it.artworkUri ?: it.songs.firstOrNull()?.artworkUri, it.name, "Playlist") { onPlaylistClick(it) } }
-                items(songResults) { ResultRow(it.artworkUri, it.title, "Canción • ${it.artist}") { onSongClick(it, songResults) } }
+                items(songResults) { ResultRow(it.artworkUri, it.shortTitle, "Canción • ${it.shortArtist}") { onSongClick(it, songResults) } }
             }
         }
     }
@@ -196,7 +204,7 @@ private fun ResultRow(cover: Any?, title: String, subtitle: String, onClick: () 
             model = cover,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(50.dp).background(Placeholder)
+            modifier = Modifier.size(50.dp).clip(RoundedCornerShape(6.dp)).background(Placeholder)
         )
         Column(Modifier.padding(start = 12.dp)) {
             Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -5,6 +5,8 @@
 
 package chromahub.rhythm.app.shared.presentation.components.player
 
+import chromahub.rhythm.app.shared.presentation.components.bottomsheets.QueueBottomSheet
+import chromahub.rhythm.app.features.local.presentation.navigation.Screen
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -401,6 +403,10 @@ fun RhythmPlayerSheet(
                 ) {
                     if (shouldRenderExpandedPlayer) {
                         WithoutPlatformOverscroll {
+                            var classicPlayer by remember { mutableStateOf(false) }
+                            var showSpukiQueue by remember { mutableStateOf(false) }
+                            LaunchedEffect(isExpanded) { if (!isExpanded) classicPlayer = false }
+                            if (classicPlayer) {
                             PlayerScreen(
                         song = song,
                         isPlaying = isPlaying,
@@ -471,6 +477,59 @@ fun RhythmPlayerSheet(
                                 swipeToDismissEnabled = false,
                                 expansionFractionProvider = expansionFractionProvider
                             )
+                            } else {
+                                SpukiPlayerScreen(
+                                    song = song,
+                                    isPlaying = isPlaying,
+                                    progress = progress,
+                                    deviceName = location?.name,
+                                    isShuffleEnabled = isShuffleEnabled,
+                                    repeatMode = repeatMode,
+                                    isFavorite = isFavorite,
+                                    syncedLyrics = if (showLyrics) lyrics?.syncedLyrics else null,
+                                    plainLyrics = if (showLyrics) lyrics?.plainLyrics else null,
+                                    playlists = playlists,
+                                    onBack = onCollapse,
+                                    onPlayPause = onPlayPause,
+                                    onSkipNext = onSkipNext,
+                                    onSkipPrevious = onSkipPrevious,
+                                    onSeek = onSeek,
+                                    onToggleShuffle = { onToggleShuffle() },
+                                    onToggleRepeat = { onToggleRepeat() },
+                                    onToggleFavorite = { onToggleFavorite() },
+                                    onOutputClick = onLocationClick,
+                                    onQueueClick = { showSpukiQueue = true },
+                                    onAddSongToPlaylist = { onAddSongToPlaylist(song, it) },
+                                    onNewPlaylist = { onShowCreatePlaylistDialog(song) },
+                                    onGoToArtist = {
+                                        onCollapse()
+                                        navController.navigate(Screen.ArtistDetail.createRoute(song.artist))
+                                    },
+                                    onGoToAlbum = {
+                                        onCollapse()
+                                        navController.navigate(Screen.AlbumDetail.createRoute(song.albumId, song.album))
+                                    },
+                                    onClassicPlayer = { classicPlayer = true }
+                                )
+                                if (showSpukiQueue) {
+                                    QueueBottomSheet(
+                                        currentSong = song,
+                                        queue = queue,
+                                        currentQueueIndex = queuePosition - 1,
+                                        isShuffleEnabled = isShuffleEnabled,
+                                        repeatMode = repeatMode,
+                                        onSongClick = { onSongClick(it); showSpukiQueue = false },
+                                        onSongClickAtIndex = { onSongClickAtIndex(it); showSpukiQueue = false },
+                                        onDismiss = { showSpukiQueue = false },
+                                        onRemoveSongAtIndex = onRemoveFromQueueAtIndex,
+                                        onMoveQueueItem = onMoveQueueItem,
+                                        onAddSongsClick = { showSpukiQueue = false; onNavigateToLibrary(LibraryTab.SONGS) },
+                                        onClearQueue = onClearQueue,
+                                        onToggleShuffle = { onToggleShuffle() },
+                                        onToggleRepeat = { onToggleRepeat() }
+                                    )
+                                }
+                            }
                         }
                     }
                 }

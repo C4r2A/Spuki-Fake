@@ -73,7 +73,6 @@ import androidx.lifecycle.lifecycleScope
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.navigation.RhythmNavigation
-import chromahub.rhythm.app.shared.presentation.components.theme.RhythmThemeEffectOverlay
 import chromahub.rhythm.app.ui.theme.RhythmTheme
 import chromahub.rhythm.app.shared.presentation.viewmodel.ThemeViewModel
 import chromahub.rhythm.app.shared.presentation.viewmodel.AppUpdaterViewModel
@@ -782,10 +781,6 @@ class MainActivity : AppCompatActivity() {
                             }
                         }
 
-                        RhythmThemeEffectOverlay(
-                            batterySaverEnabled = batterySaverEnabled,
-                            modifier = Modifier.fillMaxSize()
-                        )
                     }
                 }
             }

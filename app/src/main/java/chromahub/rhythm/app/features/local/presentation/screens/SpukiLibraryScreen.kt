@@ -1,5 +1,10 @@
 package chromahub.rhythm.app.features.local.presentation.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import chromahub.rhythm.app.shared.data.model.AppSettings
+import chromahub.rhythm.app.util.shortTitle
+import chromahub.rhythm.app.util.shortArtist
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -80,6 +85,7 @@ fun SpukiLibraryScreen(
     var openFolder by rememberSaveable { mutableStateOf<String?>(null) }
     var allSongs by rememberSaveable { mutableStateOf(false) }
     var creating by remember { mutableStateOf(false) }
+    var hiding by remember { mutableStateOf<String?>(null) }
 
     val folders by produceState(emptyList<MusicFolder>(), songs) {
         value = withContext(Dispatchers.IO) {
@@ -185,7 +191,7 @@ fun SpukiLibraryScreen(
                         else albums.sortedByDescending { it.songs.newest() }
                         items(sorted) { album ->
                             LibraryRow(album.title, "Álbum • ${album.artist}", { onAlbumClick(album) }) {
-                                Thumb(album.artworkUri, RoundedCornerShape(4.dp))
+                                Thumb(album.artworkUri, RoundedCornerShape(8.dp))
                             }
                         }
                     }
@@ -202,7 +208,7 @@ fun SpukiLibraryScreen(
                         val sorted = if (byName) folders.sortedBy { it.name.lowercase() }
                         else folders.sortedByDescending { it.songs.newest() }
                         items(sorted) { item ->
-                            LibraryRow(item.name, "Carpeta • ${songCount(item.songs.size)}", { openFolder = item.path }) {
+                            LibraryRow(item.name, "Carpeta • ${songCount(item.songs.size)}", { openFolder = item.path }, onLongClick = { hiding = item.path }) {
                                 IconThumb(RhythmIcons.Folder, Placeholder, Muted)
                             }
                         }
@@ -210,6 +216,21 @@ fun SpukiLibraryScreen(
                 }
             }
         }
+    }
+
+    hiding?.let { path ->
+        AlertDialog(
+            onDismissRequest = { hiding = null },
+            title = { Text("¿Ocultar carpeta?") },
+            text = { Text("Sus audios dejarán de aparecer. No se borra nada del teléfono.\n\n$path") },
+            confirmButton = {
+                TextButton(onClick = {
+                    AppSettings.getInstance(context).addFolderToBlacklist(path)
+                    hiding = null
+                }) { Text("Ocultar") }
+            },
+            dismissButton = { TextButton(onClick = { hiding = null }) { Text("Cancelar") } }
+        )
     }
 
     if (creating) {
@@ -238,10 +259,11 @@ private fun SortRow(byName: Boolean, onToggle: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LibraryRow(title: String, subtitle: String, onClick: () -> Unit, thumb: @Composable () -> Unit) {
+private fun LibraryRow(title: String, subtitle: String, onClick: () -> Unit, onLongClick: (() -> Unit)? = null, thumb: @Composable () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 7.dp),
+        Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(horizontal = 16.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         thumb()
@@ -265,7 +287,7 @@ private fun Thumb(model: Any?, shape: Shape) {
 @Composable
 private fun IconThumb(icon: MaterialSymbolIcon, background: Color, tint: Color) {
     Box(
-        Modifier.size(64.dp).clip(RoundedCornerShape(4.dp)).background(background),
+        Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)).background(background),
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(30.dp))
@@ -276,7 +298,7 @@ private fun IconThumb(icon: MaterialSymbolIcon, background: Color, tint: Color) 
 internal fun PlaylistThumb(playlist: Playlist, size: androidx.compose.ui.unit.Dp = 64.dp) {
     val covers = remember(playlist.songs) { playlist.songs.mapNotNull { it.artworkUri }.distinct().take(4) }
     Box(
-        Modifier.size(size).clip(RoundedCornerShape(4.dp)).background(Placeholder),
+        Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(Placeholder),
         contentAlignment = Alignment.Center
     ) {
         @Composable
@@ -326,11 +348,11 @@ private fun SwipeSongRow(song: Song, current: Boolean, onClick: () -> Unit, onQu
                 model = song.artworkUri,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(50.dp).background(Placeholder)
+                modifier = Modifier.size(50.dp).clip(RoundedCornerShape(6.dp)).background(Placeholder)
             )
             Column(Modifier.padding(start = 12.dp)) {
-                Text(song.title, color = if (current) SpukiGreen else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(song.artist, color = Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(song.shortTitle, color = if (current) SpukiGreen else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(song.shortArtist, color = Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

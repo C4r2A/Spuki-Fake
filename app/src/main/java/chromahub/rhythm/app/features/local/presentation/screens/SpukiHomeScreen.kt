@@ -1,5 +1,7 @@
 package chromahub.rhythm.app.features.local.presentation.screens
 
+import chromahub.rhythm.app.util.shortTitle
+import chromahub.rhythm.app.util.shortArtist
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -96,7 +98,7 @@ fun SpukiHomeScreen(
             item {
                 val recent = recentlyPlayed.distinctBy { it.id }.take(12)
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(recent) { song -> Tile(song.artworkUri, song.title, song.artist) { onSongClick(song) } }
+                    items(recent) { song -> Tile(song.artworkUri, song.shortTitle, song.shortArtist) { onSongClick(song) } }
                 }
             }
         }

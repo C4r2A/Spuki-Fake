@@ -52,7 +52,7 @@ class MediaScanEngine(
         private const val BATCH_SIZE = 100
 
         val NON_MUSIC_PATH = Regex(
-            "/(WhatsApp( Business)? (Audio|Voice Notes)|Recordings|Sound ?Recorder|Voice ?Recorder|Call ?Recordings?)/",
+            "/(WhatsApp( Business)? (Audio|Voice Notes)|Recordings|Sound ?Recorder|Voice ?Recorder|Call ?Recordings?|Ringtones?|Notifications?|Alarms?|Telegram Audio|Android/(media|data))/",
             RegexOption.IGNORE_CASE
         )
 

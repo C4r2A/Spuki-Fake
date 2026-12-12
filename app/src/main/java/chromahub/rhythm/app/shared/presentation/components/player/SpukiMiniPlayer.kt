@@ -1,5 +1,7 @@
 package chromahub.rhythm.app.shared.presentation.components.player
 
+import chromahub.rhythm.app.util.shortTitle
+import chromahub.rhythm.app.util.shortArtist
 import android.graphics.drawable.BitmapDrawable
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -110,11 +112,11 @@ fun SpukiMiniPlayer(
                     model = song.artworkUri,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(42.dp).clip(RoundedCornerShape(4.dp)).background(DefaultCardColor)
+                    modifier = Modifier.size(42.dp).clip(RoundedCornerShape(8.dp)).background(DefaultCardColor)
                 )
                 Column(modifier = Modifier.weight(1f).padding(horizontal = 10.dp)) {
                     Text(
-                        text = "${song.title} • ${song.artist}",
+                        text = "${song.shortTitle} • ${song.shortArtist}",
                         color = Color.White,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
