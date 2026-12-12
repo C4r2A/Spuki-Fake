@@ -832,7 +832,7 @@ fun PlaylistDetailScreen(
             }
         }
         SpukiPlaylistContent(
-            name = playlist.name,
+            name = if (playlist.id == "1") "Tus me gusta" else playlist.name,
             artworkUri = currentArtworkUri,
             songs = localPlaylistEntries.map { it.item },
             currentSongId = currentSong?.id,

@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -45,6 +46,9 @@ import kotlinx.coroutines.withContext
 private val Muted = Color(0xFFB3B3B3)
 private val Placeholder = Color(0xFF2A2A2A)
 private val TABS = listOf("Playlists", "Álbumes", "Artistas", "Carpetas")
+
+/** Display name; the liked-songs playlist is always "Tus me gusta". */
+internal val Playlist.spukiName: String get() = if (id == "1") "Tus me gusta" else name
 
 private data class MusicFolder(val path: String, val songs: List<Song>) {
     val name: String get() = path.substringAfterLast('/')
@@ -116,7 +120,7 @@ fun SpukiLibraryScreen(
             }
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { allSongs = false; openFolder = null }) {
-                    Icon(RhythmIcons.Back, contentDescription = "Volver", tint = Color.White)
+                    Icon(RhythmIcons.Back, contentDescription = "Volver", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
                 Text(
                     folder?.name ?: "Todas las canciones",
@@ -144,10 +148,10 @@ fun SpukiLibraryScreen(
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = onSearch) {
-                    Icon(RhythmIcons.Search, contentDescription = "Buscar", tint = Color.White)
+                    Icon(RhythmIcons.Search, contentDescription = "Buscar", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
                 IconButton(onClick = { creating = true }) {
-                    Icon(RhythmIcons.Add, contentDescription = "Crear playlist", tint = Color.White)
+                    Icon(RhythmIcons.Add, contentDescription = "Crear playlist", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
             LazyRow(
@@ -173,15 +177,23 @@ fun SpukiLibraryScreen(
             LazyColumn(contentPadding = bottom) {
                 when (tab) {
                     0 -> {
+                        playlists.firstOrNull { it.id == "1" }?.let { liked ->
+                            item {
+                                LibraryRow(liked.spukiName, "Playlist • ${songCount(liked.songs.size)}", { onPlaylistClick(liked) }) {
+                                    PlaylistThumb(liked)
+                                }
+                            }
+                        }
                         item {
                             LibraryRow("Todas las canciones", songCount(songs.size), onClick = { allSongs = true }) {
                                 IconThumb(MaterialSymbolIcon("music_note"), SpukiGreen, Color.Black)
                             }
                         }
-                        val sorted = if (byName) playlists.sortedBy { it.name.lowercase() }
-                        else playlists.sortedByDescending { it.dateModified }
+                        val others = playlists.filter { it.id != "1" }
+                        val sorted = if (byName) others.sortedBy { it.name.lowercase() }
+                        else others.sortedByDescending { it.dateModified }
                         items(sorted) { playlist ->
-                            LibraryRow(playlist.name, "Playlist • ${songCount(playlist.songs.size)}", { onPlaylistClick(playlist) }) {
+                            LibraryRow(playlist.spukiName, "Playlist • ${songCount(playlist.songs.size)}", { onPlaylistClick(playlist) }) {
                                 PlaylistThumb(playlist)
                             }
                         }
@@ -306,6 +318,12 @@ internal fun PlaylistThumb(playlist: Playlist, size: androidx.compose.ui.unit.Dp
             AsyncImage(model = model, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
         }
         when {
+            playlist.id == "1" -> Box(
+                Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF450AF5), Color(0xFFC4EFD9)))),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(RhythmIcons.FavoriteFilled, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.45f))
+            }
             playlist.artworkUri != null -> image(playlist.artworkUri, Modifier.fillMaxSize())
             covers.size == 4 -> Column {
                 covers.chunked(2).forEach { pair ->
@@ -313,7 +331,7 @@ internal fun PlaylistThumb(playlist: Playlist, size: androidx.compose.ui.unit.Dp
                 }
             }
             covers.isNotEmpty() -> image(covers.first(), Modifier.fillMaxSize())
-            else -> Icon(RhythmIcons.MusicNote, contentDescription = null, tint = Muted)
+            else -> Icon(RhythmIcons.MusicNote, contentDescription = null, tint = Muted, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -332,7 +350,7 @@ private fun SwipeSongRow(song: Song, current: Boolean, onClick: () -> Unit, onQu
         enableDismissFromEndToStart = false,
         backgroundContent = {
             Box(Modifier.fillMaxSize().background(SpukiGreen).padding(start = 20.dp), contentAlignment = Alignment.CenterStart) {
-                Icon(MaterialSymbolIcon("queue_music"), contentDescription = null, tint = Color.Black)
+                Icon(MaterialSymbolIcon("queue_music"), contentDescription = null, tint = Color.Black, modifier = Modifier.size(24.dp))
             }
         }
     ) {

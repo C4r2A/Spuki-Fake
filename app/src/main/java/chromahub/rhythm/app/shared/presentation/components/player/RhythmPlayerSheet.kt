@@ -499,6 +499,7 @@ fun RhythmPlayerSheet(
                                     onOutputClick = onLocationClick,
                                     onQueueClick = { showSpukiQueue = true },
                                     onAddSongToPlaylist = { onAddSongToPlaylist(song, it) },
+                                    onRemoveSongFromPlaylist = { musicViewModel.removeSongFromPlaylist(song, it) {} },
                                     onNewPlaylist = { onShowCreatePlaylistDialog(song) },
                                     onGoToArtist = {
                                         onCollapse()

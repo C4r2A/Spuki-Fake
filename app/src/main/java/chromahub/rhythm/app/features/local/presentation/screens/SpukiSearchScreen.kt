@@ -113,7 +113,7 @@ fun SpukiSearchScreen(
                 .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(RhythmIcons.Search, contentDescription = null, tint = Color.Black)
+            Icon(RhythmIcons.Search, contentDescription = null, tint = Color.Black, modifier = Modifier.size(24.dp))
             Box(Modifier.weight(1f).padding(start = 10.dp)) {
                 if (text0.isEmpty()) Text("¿Qué quieres escuchar?", color = Color(0xFF555555))
                 BasicTextField(
@@ -130,7 +130,7 @@ fun SpukiSearchScreen(
                     RhythmIcons.Close,
                     contentDescription = "Borrar búsqueda",
                     tint = Color.Black,
-                    modifier = Modifier.clickable { genre = null; update("") }
+                    modifier = Modifier.size(24.dp).clickable { genre = null; update("") }
                 )
             }
         }

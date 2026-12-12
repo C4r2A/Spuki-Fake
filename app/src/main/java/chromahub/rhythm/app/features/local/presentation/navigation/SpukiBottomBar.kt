@@ -67,7 +67,7 @@ fun SpukiBottomBar(
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(imageVector = RhythmIcons.MusicNote, contentDescription = null, tint = Inactive)
+                    Icon(imageVector = RhythmIcons.MusicNote, contentDescription = null, tint = Inactive, modifier = Modifier.size(24.dp))
                 }
                 Column(modifier = Modifier.padding(start = 16.dp)) {
                     Text("Playlist", style = MaterialTheme.typography.titleMedium)

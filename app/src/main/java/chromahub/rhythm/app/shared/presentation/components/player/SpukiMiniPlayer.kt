@@ -137,14 +137,14 @@ fun SpukiMiniPlayer(
                     Icon(
                         imageVector = if (isFavorite) RhythmIcons.FavoriteFilled else RhythmIcons.Favorite,
                         contentDescription = "Me gusta",
-                        tint = if (isFavorite) SpukiGreen else Color.White
+                        tint = if (isFavorite) SpukiGreen else Color.White, modifier = Modifier.size(24.dp)
                     )
                 }
                 IconButton(onClick = onPlayPause) {
                     Icon(
                         imageVector = if (isPlaying) RhythmIcons.Pause else RhythmIcons.Play,
                         contentDescription = if (isPlaying) "Pausar" else "Reproducir",
-                        tint = Color.White
+                        tint = Color.White, modifier = Modifier.size(24.dp)
                     )
                 }
             }

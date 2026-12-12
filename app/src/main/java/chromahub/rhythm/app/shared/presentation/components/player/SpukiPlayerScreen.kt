@@ -60,6 +60,7 @@ fun SpukiPlayerScreen(
     onOutputClick: () -> Unit,
     onQueueClick: () -> Unit,
     onAddSongToPlaylist: (String) -> Unit,
+    onRemoveSongFromPlaylist: (String) -> Unit,
     onNewPlaylist: () -> Unit,
     onGoToArtist: () -> Unit,
     onGoToAlbum: () -> Unit,
@@ -98,7 +99,7 @@ fun SpukiPlayerScreen(
                 Text(song.album, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             IconButton(onClick = { showMenu = true }) {
-                Icon(RhythmIcons.More, contentDescription = "Más opciones", tint = Color.White)
+                Icon(RhythmIcons.More, contentDescription = "Más opciones", tint = Color.White, modifier = Modifier.size(24.dp))
             }
         }
 
@@ -124,11 +125,12 @@ fun SpukiPlayerScreen(
                 Text(song.shortTitle, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(song.shortArtist, style = MaterialTheme.typography.bodyLarge, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            IconButton(onClick = onToggleFavorite) {
+            val saved = isFavorite || playlists.any { p -> !p.isDefault && p.songs.any { it.id == song.id } }
+            IconButton(onClick = { showPlaylists = true }) {
                 Icon(
-                    if (isFavorite) MaterialSymbolIcon("check_circle", filled = true) else MaterialSymbolIcon("add_circle"),
-                    contentDescription = "Me gusta",
-                    tint = if (isFavorite) SpukiGreen else Color.White,
+                    if (saved) MaterialSymbolIcon("check_circle", filled = true) else MaterialSymbolIcon("add_circle"),
+                    contentDescription = "Guardar en playlist",
+                    tint = if (saved) SpukiGreen else Color.White,
                     modifier = Modifier.size(34.dp)
                 )
             }
@@ -171,7 +173,7 @@ fun SpukiPlayerScreen(
 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onOutputClick) {
-                Icon(MaterialSymbolIcon("speaker_group"), contentDescription = "Dispositivo", tint = Color.White)
+                Icon(MaterialSymbolIcon("speaker_group"), contentDescription = "Dispositivo", tint = Color.White, modifier = Modifier.size(24.dp))
             }
             Text(deviceName.orEmpty(), style = MaterialTheme.typography.labelSmall, color = SpukiGreen, maxLines = 1, modifier = Modifier.weight(1f))
             IconButton(onClick = {
@@ -179,10 +181,10 @@ fun SpukiPlayerScreen(
                     .putExtra(Intent.EXTRA_TEXT, "${song.shortTitle} - ${song.shortArtist}")
                 context.startActivity(Intent.createChooser(send, null))
             }) {
-                Icon(MaterialSymbolIcon("share"), contentDescription = "Compartir", tint = Color.White)
+                Icon(MaterialSymbolIcon("share"), contentDescription = "Compartir", tint = Color.White, modifier = Modifier.size(24.dp))
             }
             IconButton(onClick = onQueueClick) {
-                Icon(MaterialSymbolIcon("queue_music"), contentDescription = "Fila de reproducción", tint = Color.White)
+                Icon(MaterialSymbolIcon("queue_music"), contentDescription = "Fila de reproducción", tint = Color.White, modifier = Modifier.size(24.dp))
             }
         }
 
@@ -219,15 +221,16 @@ fun SpukiPlayerScreen(
     }
 
     if (showPlaylists) {
-        ModalBottomSheet(onDismissRequest = { showPlaylists = false }) {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                MenuLine("+ Nueva playlist") { showPlaylists = false; onNewPlaylist() }
-                playlists.forEach { playlist ->
-                    MenuLine(playlist.name) { showPlaylists = false; onAddSongToPlaylist(playlist.id) }
-                }
-                Spacer(Modifier.height(24.dp))
-            }
-        }
+        SpukiSaveSheet(
+            song = song,
+            playlists = playlists,
+            isFavorite = isFavorite,
+            onToggleFavorite = onToggleFavorite,
+            onAdd = onAddSongToPlaylist,
+            onRemove = onRemoveSongFromPlaylist,
+            onNewPlaylist = onNewPlaylist,
+            onDismiss = { showPlaylists = false }
+        )
     }
 }
 

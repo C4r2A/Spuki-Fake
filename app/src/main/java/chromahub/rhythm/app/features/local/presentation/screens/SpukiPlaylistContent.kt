@@ -87,7 +87,7 @@ fun SpukiPlaylistContent(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBack) {
-                        Icon(RhythmIcons.Back, contentDescription = "Volver", tint = Color.White)
+                        Icon(RhythmIcons.Back, contentDescription = "Volver", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
                     Row(
                         modifier = Modifier
@@ -121,7 +121,7 @@ fun SpukiPlaylistContent(
                         }
                     }
                     IconButton(onClick = { showActions = true }) {
-                        Icon(RhythmIcons.More, contentDescription = "Más opciones", tint = Color.White)
+                        Icon(RhythmIcons.More, contentDescription = "Más opciones", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
                 }
 
@@ -207,7 +207,7 @@ fun SpukiPlaylistContent(
                         Modifier.fillMaxSize().background(SpukiGreen).padding(start = 20.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
-                        Icon(MaterialSymbolIcon("queue_music"), contentDescription = null, tint = Color.Black)
+                        Icon(MaterialSymbolIcon("queue_music"), contentDescription = null, tint = Color.Black, modifier = Modifier.size(24.dp))
                     }
                 }
             ) {
@@ -231,7 +231,7 @@ fun SpukiPlaylistContent(
                         Text(song.shortArtist, color = Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     IconButton(onClick = { onSongMore(song) }) {
-                        Icon(RhythmIcons.More, contentDescription = "Opciones de la canción", tint = Muted)
+                        Icon(RhythmIcons.More, contentDescription = "Opciones de la canción", tint = Muted, modifier = Modifier.size(24.dp))
                     }
                 }
             }

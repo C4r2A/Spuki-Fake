@@ -63,7 +63,7 @@ fun SpukiHomeScreen(
             Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(greeting, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 IconButton(onClick = onSettings) {
-                    Icon(RhythmIcons.Settings, contentDescription = "Ajustes", tint = Color.White)
+                    Icon(RhythmIcons.Settings, contentDescription = "Ajustes", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
         }
@@ -81,7 +81,7 @@ fun SpukiHomeScreen(
                     ) {
                         PlaylistThumb(playlist, 56.dp)
                         Text(
-                            playlist.name,
+                            playlist.spukiName,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             maxLines = 2,
