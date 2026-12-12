@@ -798,6 +798,64 @@ fun PlaylistDetailScreen(
         )
     }
 
+    if (!isTablet && !isReorderMode && !isMultiSelectMode) {
+        fun applySort(order: PlaylistSortOrder) {
+            currentPlaylistSort = order
+            appSettings.setPlaylistDetailSortOrder(order.name)
+            val sorted = when (order) {
+                PlaylistSortOrder.TITLE_ASC -> playlist.songs.sortedBy { it.title.lowercase() }
+                PlaylistSortOrder.ARTIST_ASC -> playlist.songs.sortedBy { it.artist.lowercase() }
+                else -> playlist.songs.sortedByDescending { it.dateAdded }
+            }
+            localPlaylistEntries = keyTracker.sync(sorted)
+            onUpdatePlaylistSongs?.invoke(sorted)
+        }
+        val canAdd = onAddSongs != null || !isStreamingPlaylist
+        val actions = buildList {
+            if (playlist.songs.size > 1) {
+                add(SpukiAction("Ordenar por título") { applySort(PlaylistSortOrder.TITLE_ASC) })
+                add(SpukiAction("Ordenar por artista") { applySort(PlaylistSortOrder.ARTIST_ASC) })
+                add(SpukiAction("Ordenar por recientes") { applySort(PlaylistSortOrder.DATE_ADDED_DESC) })
+                if (playlist.isDefault || onReorderSongs != null || onUpdatePlaylistSongs != null) {
+                    add(SpukiAction("Cambiar el orden a mano") { searchQuery = ""; isReorderMode = true })
+                }
+            }
+            if (playlist.songs.isNotEmpty()) add(SpukiAction("Seleccionar canciones") { isMultiSelectMode = true })
+            if (canEditPlaylist) add(SpukiAction("Cambiar imagen") { showCustomizeImageDialog = true })
+            if (!playlist.isDefault) {
+                add(SpukiAction("Cambiar nombre") { newPlaylistName = playlist.name; showRenameDialog = true })
+                if (onExportPlaylist != null || onExportPlaylistToCustomLocation != null) {
+                    add(SpukiAction("Exportar") { showExportDialog = true })
+                }
+                if (onImportPlaylist != null) add(SpukiAction("Importar") { showImportDialog = true })
+                add(SpukiAction("Eliminar playlist") { showDeleteDialog = true })
+            }
+        }
+        SpukiPlaylistContent(
+            name = playlist.name,
+            artworkUri = currentArtworkUri,
+            songs = localPlaylistEntries.map { it.item },
+            currentSongId = currentSong?.id,
+            isPlaying = isPlaying,
+            searchQuery = searchQuery,
+            onSearchQueryChange = { searchQuery = it },
+            onBack = onBack,
+            onPlay = {
+                if (playlist.songs.any { it.id == currentSong?.id }) onPlayPause() else onPlayAll()
+            },
+            onShuffle = onShufflePlay,
+            onSongClick = { song -> onPlaySongFromPlaylist?.invoke(song, playlist.songs) ?: onSongClick(song) },
+            onSongMore = { song -> selectedSongForOptions = song; showSongOptionsSheet = true },
+            onSwipeToQueue = { song ->
+                onAddToQueue(song)
+                Toast.makeText(context, context.getString(R.string.added_to_queue, song.title), Toast.LENGTH_SHORT).show()
+            },
+            onAddSongs = if (canAdd) ({ showSongPicker = true }) else null,
+            actions = actions
+        )
+        return
+    }
+
     CollapsibleHeaderScreen(
         title = playlist.name,
         containerColor = MaterialTheme.colorScheme.background,

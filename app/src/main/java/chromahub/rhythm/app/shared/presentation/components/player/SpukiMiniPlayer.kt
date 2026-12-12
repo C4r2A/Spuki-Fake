@@ -33,11 +33,11 @@ import coil.request.SuccessResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val DefaultCardColor = Color(0xFF2A2A2A)
+internal val DefaultCardColor = Color(0xFF2A2A2A)
 
 /** Average color of the cover, darkened so that white text stays readable. */
 @Composable
-private fun rememberCoverColor(model: Any?): Color {
+internal fun rememberCoverColor(model: Any?): Color {
     val context = LocalContext.current
     var color by remember { mutableStateOf(DefaultCardColor) }
     LaunchedEffect(model) {
