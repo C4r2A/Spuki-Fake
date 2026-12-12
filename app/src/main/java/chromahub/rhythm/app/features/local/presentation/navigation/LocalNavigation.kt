@@ -231,6 +231,8 @@ import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import chromahub.rhythm.app.features.local.presentation.screens.LibraryTab
 import chromahub.rhythm.app.features.local.presentation.screens.SpukiLibraryScreen
+import chromahub.rhythm.app.features.local.presentation.screens.SpukiHomeScreen
+import chromahub.rhythm.app.features.local.presentation.screens.SpukiSearchScreen
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -679,7 +681,6 @@ fun LocalNavigation(
         currentSong != null &&
             !isMiniPlayerDismissed &&
             currentRoute != Screen.Player.route &&
-            currentRoute != Screen.Search.route &&
             currentRoute != Screen.ReRhythm.route
     val showNavBar = remember(currentRoute) {
         currentRoute == Screen.Home.route ||
@@ -705,7 +706,6 @@ fun LocalNavigation(
     val effectiveShowMiniPlayer =
         currentSong != null &&
             !isMiniPlayerDismissed &&
-            effectiveAnchorRoute != Screen.Search.route &&
             effectiveAnchorRoute != Screen.ReRhythm.route
     val effectiveShowBottomNav = remember(effectiveAnchorRoute, floatingNavigationBar) {
         if (floatingNavigationBar) {
@@ -1757,7 +1757,29 @@ private fun LocalNavigationContent(
                         fadeOut(animationSpec = tween(200))
                     }
                 ) {
-                    HomeScreen(
+                    if (!isStreamingMode) {
+                        SpukiHomeScreen(
+                            playlists = displayPlaylists,
+                            albums = displayAlbums,
+                            recentlyPlayed = recentlyPlayed,
+                            onPlaylistClick = { playlist ->
+                                if (unifiedLibraryEnabled && UnifiedLibraryMerger.isStreamingPlaylist(playlist, streamingPlaylistIds)) {
+                                    navController.navigate(StreamingRoutes.playlist(playlist.id)) { launchSingleTop = true }
+                                } else {
+                                    navController.navigate(Screen.PlaylistDetail.createRoute(playlist.id))
+                                }
+                            },
+                            onAlbumClick = { album ->
+                                if (unifiedLibraryEnabled && UnifiedLibraryMerger.isStreamingAlbum(album, streamingAlbumIds, streamingSongIds)) {
+                                    navController.navigate(StreamingRoutes.album(album.id, album.title)) { launchSingleTop = true }
+                                } else {
+                                    navController.navigate(Screen.AlbumDetail.createRoute(album.id, album.title))
+                                }
+                            },
+                            onSongClick = { song -> viewModel.playSong(song) },
+                            onSettings = { navigateToTopLevel(Screen.Settings.route) }
+                        )
+                    } else HomeScreen(
                             musicViewModel = viewModel,
                             songs = displaySongs,
                             albums = displayAlbums,
@@ -1961,7 +1983,39 @@ private fun LocalNavigationContent(
                     }
                 ) {
                     SlideUpCornerWrapper {
-                        chromahub.rhythm.app.shared.presentation.screens.UniversalSearchScreen(
+                        if (!isStreamingMode) {
+                            SpukiSearchScreen(
+                                query = universalSearchQuery,
+                                onQueryChange = onUniversalSearchQueryChange,
+                                songs = displaySongs,
+                                playlists = displayPlaylists,
+                                albums = displayAlbums,
+                                artists = displayArtists,
+                                onSongClick = { song, context -> viewModel.playSongFromSearch(song, context) },
+                                onPlaylistClick = { playlist ->
+                                    if (unifiedLibraryEnabled && UnifiedLibraryMerger.isStreamingPlaylist(playlist, streamingPlaylistIds)) {
+                                        navController.navigate(StreamingRoutes.playlist(playlist.id)) { launchSingleTop = true }
+                                    } else {
+                                        navController.navigate(Screen.PlaylistDetail.createRoute(playlist.id))
+                                    }
+                                },
+                                onAlbumClick = { album ->
+                                    if (unifiedLibraryEnabled && UnifiedLibraryMerger.isStreamingAlbum(album, streamingAlbumIds, streamingSongIds)) {
+                                        navController.navigate(StreamingRoutes.album(album.id, album.title)) { launchSingleTop = true }
+                                    } else {
+                                        navController.navigate(Screen.AlbumDetail.createRoute(album.id, album.title))
+                                    }
+                                },
+                                onArtistClick = { artist ->
+                                    if (unifiedLibraryEnabled && UnifiedLibraryMerger.isStreamingArtist(artist, streamingArtistIds)) {
+                                        navController.navigate(StreamingRoutes.artist(artist.id, artist.name)) { launchSingleTop = true }
+                                    } else {
+                                        navController.navigate(Screen.ArtistDetail.createRoute(artist.name))
+                                    }
+                                },
+                                onOpenLibrary = { tab -> navController.navigate(Screen.Library.createRoute(tab)) { launchSingleTop = true } }
+                            )
+                        } else chromahub.rhythm.app.shared.presentation.screens.UniversalSearchScreen(
                             localViewModel = viewModel,
                             streamingViewModel = streamingMusicViewModel,
                             savedQuery = universalSearchQuery,
