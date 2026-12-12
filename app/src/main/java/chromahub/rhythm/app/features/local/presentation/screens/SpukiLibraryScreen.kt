@@ -1,0 +1,337 @@
+package chromahub.rhythm.app.features.local.presentation.screens
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import chromahub.rhythm.app.shared.data.model.Album
+import chromahub.rhythm.app.shared.data.model.Artist
+import chromahub.rhythm.app.shared.data.model.Playlist
+import chromahub.rhythm.app.shared.data.model.Song
+import chromahub.rhythm.app.shared.presentation.components.dialogs.CreatePlaylistDialog
+import chromahub.rhythm.app.shared.presentation.components.icons.Icon
+import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
+import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
+import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
+import chromahub.rhythm.app.ui.theme.SpukiGreen
+import coil.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private val Muted = Color(0xFFB3B3B3)
+private val Placeholder = Color(0xFF2A2A2A)
+private val TABS = listOf("Playlists", "Álbumes", "Artistas", "Carpetas")
+
+private data class MusicFolder(val path: String, val songs: List<Song>) {
+    val name: String get() = path.substringAfterLast('/')
+}
+
+private fun List<Song>.newest(): Long = maxOfOrNull { it.dateAdded } ?: 0L
+
+private fun songCount(n: Int) = if (n == 1) "1 canción" else "$n canciones"
+
+@Composable
+fun SpukiLibraryScreen(
+    initialTab: LibraryTab,
+    songs: List<Song>,
+    playlists: List<Playlist>,
+    albums: List<Album>,
+    artists: List<Artist>,
+    currentSongId: String?,
+    onPlaylistClick: (Playlist) -> Unit,
+    onAlbumClick: (Album) -> Unit,
+    onArtistClick: (Artist) -> Unit,
+    onPlayFrom: (List<Song>, Int) -> Unit,
+    onAddToQueue: (Song) -> Unit,
+    onSearch: () -> Unit,
+    onCreatePlaylist: (String) -> Unit
+) {
+    val context = LocalContext.current
+    var tab by rememberSaveable(initialTab) {
+        mutableStateOf(
+            when (initialTab) {
+                LibraryTab.ALBUMS -> 1
+                LibraryTab.ARTISTS, LibraryTab.ALBUM_ARTISTS -> 2
+                LibraryTab.EXPLORER -> 3
+                else -> 0
+            }
+        )
+    }
+    var byName by rememberSaveable { mutableStateOf(false) }
+    var openFolder by rememberSaveable { mutableStateOf<String?>(null) }
+    var allSongs by rememberSaveable { mutableStateOf(false) }
+    var creating by remember { mutableStateOf(false) }
+
+    val folders by produceState(emptyList<MusicFolder>(), songs) {
+        value = withContext(Dispatchers.IO) {
+            songs.mapNotNull { song ->
+                val path = song.path ?: song.getSongPath(context)
+                path?.substringBeforeLast('/')?.let { it to song }
+            }
+                .groupBy({ it.first }, { it.second })
+                .map { MusicFolder(it.key, it.value) }
+        }
+    }
+
+    BackHandler(enabled = allSongs || openFolder != null) {
+        allSongs = false
+        openFolder = null
+    }
+
+    val bottom = PaddingValues(bottom = LocalMiniPlayerPadding.current.calculateBottomPadding() + 16.dp)
+    val folder = folders.firstOrNull { it.path == openFolder }
+
+    Column(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()
+    ) {
+        if (allSongs || folder != null) {
+            val list = remember(allSongs, folder, songs, byName) {
+                val source = folder?.songs ?: songs
+                if (byName) source.sortedBy { it.title.lowercase() } else source.sortedByDescending { it.dateAdded }
+            }
+            Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { allSongs = false; openFolder = null }) {
+                    Icon(RhythmIcons.Back, contentDescription = "Volver", tint = Color.White)
+                }
+                Text(
+                    folder?.name ?: "Todas las canciones",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            SortRow(byName) { byName = !byName }
+            LazyColumn(contentPadding = bottom) {
+                itemsIndexed(list) { index, song ->
+                    SwipeSongRow(song, song.id == currentSongId, { onPlayFrom(list, index) }, { onAddToQueue(song) })
+                }
+            }
+        } else {
+            Row(
+                Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Tu biblioteca",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onSearch) {
+                    Icon(RhythmIcons.Search, contentDescription = "Buscar", tint = Color.White)
+                }
+                IconButton(onClick = { creating = true }) {
+                    Icon(RhythmIcons.Add, contentDescription = "Crear playlist", tint = Color.White)
+                }
+            }
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                itemsIndexed(TABS) { index, title ->
+                    val selected = tab == index
+                    Text(
+                        title,
+                        color = if (selected) Color.Black else Color.White,
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(if (selected) SpukiGreen else Placeholder)
+                            .clickable { tab = index }
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    )
+                }
+            }
+            SortRow(byName) { byName = !byName }
+
+            LazyColumn(contentPadding = bottom) {
+                when (tab) {
+                    0 -> {
+                        item {
+                            LibraryRow("Todas las canciones", songCount(songs.size), onClick = { allSongs = true }) {
+                                IconThumb(MaterialSymbolIcon("music_note"), SpukiGreen, Color.Black)
+                            }
+                        }
+                        val sorted = if (byName) playlists.sortedBy { it.name.lowercase() }
+                        else playlists.sortedByDescending { it.dateModified }
+                        items(sorted) { playlist ->
+                            LibraryRow(playlist.name, "Playlist • ${songCount(playlist.songs.size)}", { onPlaylistClick(playlist) }) {
+                                PlaylistThumb(playlist)
+                            }
+                        }
+                    }
+                    1 -> {
+                        val sorted = if (byName) albums.sortedBy { it.title.lowercase() }
+                        else albums.sortedByDescending { it.songs.newest() }
+                        items(sorted) { album ->
+                            LibraryRow(album.title, "Álbum • ${album.artist}", { onAlbumClick(album) }) {
+                                Thumb(album.artworkUri, RoundedCornerShape(4.dp))
+                            }
+                        }
+                    }
+                    2 -> {
+                        val sorted = if (byName) artists.sortedBy { it.name.lowercase() }
+                        else artists.sortedByDescending { it.songs.newest() }
+                        items(sorted) { artist ->
+                            LibraryRow(artist.name, "Artista", { onArtistClick(artist) }) {
+                                Thumb(artist.artworkUri ?: artist.songs.firstOrNull()?.artworkUri, CircleShape)
+                            }
+                        }
+                    }
+                    else -> {
+                        val sorted = if (byName) folders.sortedBy { it.name.lowercase() }
+                        else folders.sortedByDescending { it.songs.newest() }
+                        items(sorted) { item ->
+                            LibraryRow(item.name, "Carpeta • ${songCount(item.songs.size)}", { openFolder = item.path }) {
+                                IconThumb(RhythmIcons.Folder, Placeholder, Muted)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (creating) {
+        CreatePlaylistDialog(
+            onDismiss = { creating = false },
+            onConfirm = {
+                onCreatePlaylist(it)
+                creating = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun SortRow(byName: Boolean, onToggle: () -> Unit) {
+    Row(
+        Modifier.clickable(onClick = onToggle).fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(MaterialSymbolIcon("swap_vert"), contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+        Text(
+            if (byName) "Nombre" else "Recientes",
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(start = 8.dp)
+        )
+    }
+}
+
+@Composable
+private fun LibraryRow(title: String, subtitle: String, onClick: () -> Unit, thumb: @Composable () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        thumb()
+        Column(Modifier.padding(start = 14.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, color = Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun Thumb(model: Any?, shape: Shape) {
+    AsyncImage(
+        model = model,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.size(64.dp).clip(shape).background(Placeholder)
+    )
+}
+
+@Composable
+private fun IconThumb(icon: MaterialSymbolIcon, background: Color, tint: Color) {
+    Box(
+        Modifier.size(64.dp).clip(RoundedCornerShape(4.dp)).background(background),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(30.dp))
+    }
+}
+
+@Composable
+internal fun PlaylistThumb(playlist: Playlist, size: androidx.compose.ui.unit.Dp = 64.dp) {
+    val covers = remember(playlist.songs) { playlist.songs.mapNotNull { it.artworkUri }.distinct().take(4) }
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(4.dp)).background(Placeholder),
+        contentAlignment = Alignment.Center
+    ) {
+        @Composable
+        fun image(model: Any?, modifier: Modifier) {
+            AsyncImage(model = model, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
+        }
+        when {
+            playlist.artworkUri != null -> image(playlist.artworkUri, Modifier.fillMaxSize())
+            covers.size == 4 -> Column {
+                covers.chunked(2).forEach { pair ->
+                    Row(Modifier.weight(1f)) { pair.forEach { image(it, Modifier.weight(1f).fillMaxHeight()) } }
+                }
+            }
+            covers.isNotEmpty() -> image(covers.first(), Modifier.fillMaxSize())
+            else -> Icon(RhythmIcons.MusicNote, contentDescription = null, tint = Muted)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SwipeSongRow(song: Song, current: Boolean, onClick: () -> Unit, onQueue: () -> Unit) {
+    val state = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            if (value == SwipeToDismissBoxValue.StartToEnd) onQueue()
+            false
+        }
+    )
+    SwipeToDismissBox(
+        state = state,
+        enableDismissFromEndToStart = false,
+        backgroundContent = {
+            Box(Modifier.fillMaxSize().background(SpukiGreen).padding(start = 20.dp), contentAlignment = Alignment.CenterStart) {
+                Icon(MaterialSymbolIcon("queue_music"), contentDescription = null, tint = Color.Black)
+            }
+        }
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.background)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AsyncImage(
+                model = song.artworkUri,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(50.dp).background(Placeholder)
+            )
+            Column(Modifier.padding(start = 12.dp)) {
+                Text(song.title, color = if (current) SpukiGreen else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(song.artist, color = Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}

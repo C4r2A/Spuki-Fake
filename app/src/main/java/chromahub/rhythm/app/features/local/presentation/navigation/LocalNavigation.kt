@@ -230,6 +230,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import chromahub.rhythm.app.features.local.presentation.screens.LibraryTab
+import chromahub.rhythm.app.features.local.presentation.screens.SpukiLibraryScreen
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -3516,7 +3517,44 @@ private fun LocalNavigationContent(
                     val tabArg = it.arguments?.getString("tab") ?: "songs"
                     val initialTab = libraryTabFromId(tabArg)
 
-                    LibraryScreen(
+                    if (!isStreamingMode) {
+                        SpukiLibraryScreen(
+                            initialTab = initialTab,
+                            songs = displaySongs,
+                            playlists = displayPlaylists,
+                            albums = displayAlbums,
+                            artists = displayArtists,
+                            currentSongId = currentSong?.id,
+                            onPlaylistClick = { playlist ->
+                                if (unifiedLibraryEnabled && UnifiedLibraryMerger.isStreamingPlaylist(playlist, streamingPlaylistIds)) {
+                                    navController.navigate(StreamingRoutes.playlist(playlist.id)) { launchSingleTop = true }
+                                } else {
+                                    navController.navigate(Screen.PlaylistDetail.createRoute(playlist.id))
+                                }
+                            },
+                            onAlbumClick = { album ->
+                                if (unifiedLibraryEnabled && UnifiedLibraryMerger.isStreamingAlbum(album, streamingAlbumIds, streamingSongIds)) {
+                                    navController.navigate(StreamingRoutes.album(album.id, album.title)) { launchSingleTop = true }
+                                } else {
+                                    navController.navigate(Screen.AlbumDetail.createRoute(album.id, album.title))
+                                }
+                            },
+                            onArtistClick = { artist ->
+                                if (unifiedLibraryEnabled && UnifiedLibraryMerger.isStreamingArtist(artist, streamingArtistIds)) {
+                                    navController.navigate(StreamingRoutes.artist(artist.id, artist.name)) { launchSingleTop = true }
+                                } else {
+                                    navController.navigate(Screen.ArtistDetail.createRoute(artist.name))
+                                }
+                            },
+                            onPlayFrom = { queue, index -> viewModel.playQueue(songs = queue, startIndex = index) },
+                            onAddToQueue = { song ->
+                                viewModel.addSongToQueue(song)
+                                Toast.makeText(context, context.getString(R.string.added_to_queue, song.title), Toast.LENGTH_SHORT).show()
+                            },
+                            onSearch = { navController.navigate(Screen.Search.route) { launchSingleTop = true } },
+                            onCreatePlaylist = { name -> viewModel.createPlaylist(name) }
+                        )
+                    } else LibraryScreen(
                         songs = displaySongs,
                         albums = displayAlbums,
                         playlists = displayPlaylists,
