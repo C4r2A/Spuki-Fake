@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
-import chromahub.rhythm.app.shared.presentation.theme.SpukiGreen
+import chromahub.rhythm.app.ui.theme.SpukiGreen
 import coil.compose.AsyncImage
 import coil.imageLoader
 import coil.request.ImageRequest

@@ -1,4 +1,4 @@
-package chromahub.rhythm.app.shared.presentation.theme
+package chromahub.rhythm.app.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
