@@ -764,7 +764,7 @@ class AppSettings private constructor(context: Context) {
     private val _autoPlayOnLaunch = MutableStateFlow(prefs.getBoolean(KEY_AUTO_PLAY_ON_LAUNCH, false))
     val autoPlayOnLaunch: StateFlow<Boolean> = _autoPlayOnLaunch.asStateFlow()
     
-    private val _crossfade = MutableStateFlow(prefs.getBoolean(KEY_CROSSFADE, true))
+    private val _crossfade = MutableStateFlow(prefs.getBoolean(KEY_CROSSFADE, false))
     val crossfade: StateFlow<Boolean> = _crossfade.asStateFlow()
     
     private val _crossfadeDuration = MutableStateFlow(prefs.getFloat(KEY_CROSSFADE_DURATION, 4f))
@@ -5752,7 +5752,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     private fun refreshAllStateFlows() {
         // Playback Settings
         _gaplessPlayback.value = prefs.getBoolean(KEY_GAPLESS_PLAYBACK, true)
-        _crossfade.value = prefs.getBoolean(KEY_CROSSFADE, true)
+        _crossfade.value = prefs.getBoolean(KEY_CROSSFADE, false)
         _crossfadeDuration.value = prefs.getFloat(KEY_CROSSFADE_DURATION, 4f)
         _crossfadeRepeatOne.value = prefs.getBoolean(KEY_CROSSFADE_REPEAT_ONE, true)
         _audioNormalization.value = prefs.getBoolean(KEY_AUDIO_NORMALIZATION, true)
@@ -7035,7 +7035,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         prefs.edit { putBoolean(KEY_GESTURE_QUEUE_SWIPE_TO_REMOVE, value) }
     }
 
-    private val _gestureSongSwipeActionEnabled = MutableStateFlow(prefs.getBoolean(KEY_GESTURE_SONG_SWIPE_ACTION_ENABLED, false))
+    private val _gestureSongSwipeActionEnabled = MutableStateFlow(prefs.getBoolean(KEY_GESTURE_SONG_SWIPE_ACTION_ENABLED, true))
     val gestureSongSwipeActionEnabled: StateFlow<Boolean> = _gestureSongSwipeActionEnabled.asStateFlow()
     fun setGestureSongSwipeActionEnabled(value: Boolean) {
         _gestureSongSwipeActionEnabled.value = value

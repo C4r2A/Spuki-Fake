@@ -51,6 +51,11 @@ class MediaScanEngine(
         private const val TAG = "MediaScanEngine"
         private const val BATCH_SIZE = 100
 
+        val NON_MUSIC_PATH = Regex(
+            "/(WhatsApp( Business)? (Audio|Voice Notes)|Recordings|Sound ?Recorder|Voice ?Recorder|Call ?Recordings?)/",
+            RegexOption.IGNORE_CASE
+        )
+
         fun mediaScanSelection(minimumDuration: Long = 0L): String {
             val baseSelection = "(${MediaStore.Audio.Media.IS_MUSIC} = 1 OR ${MediaStore.Audio.Media.MIME_TYPE} LIKE 'audio/%' OR ${MediaStore.Audio.Media.MIME_TYPE} = 'video/mp4' OR ${MediaStore.Audio.Media.MIME_TYPE} = 'video/x-matroska' OR ${MediaStore.Audio.Media.MIME_TYPE} = 'application/x-matroska')"
             return if (minimumDuration > 0L) {
@@ -185,6 +190,9 @@ class MediaScanEngine(
                     val normPath = path?.let { StoragePathUtils.sanitizeAndNormalizePath(it) }
                     if (!normPath.isNullOrBlank()) {
                         if (seenPaths.contains(normPath)) continue
+
+                        // Skip WhatsApp audio and voice recordings: they are not music
+                        if (NON_MUSIC_PATH.containsMatchIn(normPath)) continue
 
                         if (allowedFormats != null) {
                             val ext = normPath.substringAfterLast('.', "").lowercase(Locale.ROOT)

@@ -548,8 +548,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                             }
                         }
                         
-                        // 4. Append them
-                        val finalSongsList = existingSongsToKeep + newSongs
+                        // 4. Newest likes go first
+                        val finalSongsList = newSongs + existingSongsToKeep
                         
                         Log.d(TAG, "Syncing Liked playlist: kept ${existingSongsToKeep.size}, added ${newSongs.size} new songs")
                         
@@ -7062,7 +7062,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             _playlists.update { currentPlaylists ->
                 currentPlaylists.map { playlist ->
                     if (playlist.id == "1") {
-                        playlist.copy(songs = playlist.songs + song)
+                        playlist.copy(songs = listOf(song) + playlist.songs)
                     } else {
                         playlist
                     }
