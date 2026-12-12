@@ -125,7 +125,7 @@ fun RhythmPlayerSheet(
     ) {
         val screenHeightPx = constraints.maxHeight.toFloat()
 
-        val miniPlayerHeight = if (miniPlayerThemeId == "EXPRESSIVE") 84.dp else 110.dp
+        val miniPlayerHeight = 66.dp
         val miniPlayerHeightPx = with(density) { miniPlayerHeight.roundToPx() }
         val miniBottomOffsetPx = with(density) { miniPlayerBottomOffset.toPx() }
         val collapsedOffset = screenHeightPx - (miniBottomOffsetPx + miniPlayerHeight.let { with(density) { it.toPx() } })
@@ -183,7 +183,7 @@ fun RhythmPlayerSheet(
             }
         }
 
-        val maxCornerRadius = 32.dp
+        val maxCornerRadius = 0.dp
         val sheetShape = remember(maxCornerRadius, expansionFractionProvider) {
             object : androidx.compose.ui.graphics.Shape {
                 override fun createOutline(
@@ -195,7 +195,7 @@ fun RhythmPlayerSheet(
                     val cornerBlend = FullPlayerCompositionPolicy.cornerBlendProgress(exp)
                     val smoothBlend = cornerBlend * cornerBlend
                     val topPx = with(density) { (maxCornerRadius * (1f - smoothBlend)).toPx() }
-                    val bottomPx = with(density) { (28.dp * (1f - exp)).toPx() }
+                    val bottomPx = with(density) { (0.dp * (1f - exp)).toPx() }
                     val bottomEdgePx = screenHeightState.floatValue - miniBottomOffsetState.floatValue * (1f - exp)
                     val visualHeight = (bottomEdgePx - offsetAnim.value).coerceIn(0f, size.height)
                     return androidx.compose.ui.graphics.Outline.Rounded(
@@ -370,6 +370,9 @@ fun RhythmPlayerSheet(
                         onDismiss = onMiniPlayerDismiss,
                         isMediaLoading = isMediaLoading,
                         verticalDragEnabled = false,
+                        deviceName = location?.name,
+                        isFavorite = isFavorite,
+                        onToggleFavorite = onToggleFavorite,
                         modifier = Modifier.fillMaxSize()
                     )
                 }

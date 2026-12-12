@@ -429,15 +429,15 @@ fun RhythmTheme(
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
             val insetsController = WindowCompat.getInsetsController(window, view)
-            insetsController.isAppearanceLightStatusBars = !darkTheme
-            insetsController.isAppearanceLightNavigationBars = !darkTheme
+            insetsController.isAppearanceLightStatusBars = false
+            insetsController.isAppearanceLightNavigationBars = false
         }
     }
 
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     CompositionLocalProvider(LocalRhythmDynamicTheme provides activeDynamicTheme) {
         MaterialTheme(
-            colorScheme = colorScheme,
+            colorScheme = SpukiColorScheme,
             motionScheme = MotionScheme.expressive(),
             typography = typography,
             shapes = Shapes,

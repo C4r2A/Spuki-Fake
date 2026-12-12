@@ -1221,6 +1221,7 @@ fun UniversalSearchScreen(
                     )
                 )
                 .navigationBarsPadding()
+                .padding(bottom = 64.dp)
                 .imePadding()
         ) {
         Column(

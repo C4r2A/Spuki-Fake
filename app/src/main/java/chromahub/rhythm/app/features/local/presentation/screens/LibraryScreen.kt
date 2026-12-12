@@ -1589,7 +1589,7 @@ fun LibraryScreen(
                             title = tabs[index],
                             selectedColor = MaterialTheme.colorScheme.primary,
                             onSelectedColor = MaterialTheme.colorScheme.onPrimary,
-                            unselectedColor = MaterialTheme.colorScheme.surfaceContainer,
+                            unselectedColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             onUnselectedColor = MaterialTheme.colorScheme.onSurface,
                             onClick = {
                                 selectedTabIndex = index
@@ -1607,22 +1607,6 @@ fun LibraryScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    val currentTabId = visibleTabIds.getOrNull(index)
-                                    Icon(
-                                        imageVector = when (currentTabId) {
-                                            "SONGS" -> RhythmIcons.HeadphonesFilled
-                                            "LIKED" -> RhythmIcons.FavoriteFilled
-                                            "PLAYLISTS" -> RhythmIcons.PlaylistFilled
-                                            "ALBUMS" -> RhythmIcons.Music.Album
-                                            "ARTISTS" -> RhythmIcons.Artist
-                                            "ALBUM_ARTISTS" -> MaterialSymbolIcon("person_pin")
-                                            "DATES" -> RhythmIcons.CalendarMonth
-                                            "EXPLORER" -> RhythmIcons.Folder
-                                            else -> RhythmIcons.HeadphonesFilled
-                                        },
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
                                     Text(
                                         text = tabs[index],
                                         style = MaterialTheme.typography.labelLarge,
@@ -1810,7 +1794,7 @@ fun LibraryScreen(
                                                         )
                                                     }
                                                 } else null,
-                                                shape = RoundedCornerShape(12.dp)
+                                                shape = RoundedCornerShape(50)
                                             )
                                         }
                                     }
