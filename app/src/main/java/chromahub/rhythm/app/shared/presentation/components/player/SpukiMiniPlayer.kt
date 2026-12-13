@@ -1,5 +1,6 @@
 package chromahub.rhythm.app.shared.presentation.components.player
 
+import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.util.shortTitle
 import chromahub.rhythm.app.util.shortArtist
 import android.graphics.drawable.BitmapDrawable
@@ -135,9 +136,10 @@ fun SpukiMiniPlayer(
                 }
                 IconButton(onClick = onToggleFavorite) {
                     Icon(
-                        imageVector = if (isFavorite) RhythmIcons.FavoriteFilled else RhythmIcons.Favorite,
-                        contentDescription = "Me gusta",
-                        tint = if (isFavorite) SpukiGreen else Color.White, modifier = Modifier.size(24.dp)
+                        imageVector = MaterialSymbolIcon(if (isFavorite) "check_circle" else "add_circle", filled = isFavorite),
+                        contentDescription = "Guardar en playlist",
+                        tint = if (isFavorite) SpukiGreen else Color.White,
+                        modifier = Modifier.size(28.dp)
                     )
                 }
                 IconButton(onClick = onPlayPause) {

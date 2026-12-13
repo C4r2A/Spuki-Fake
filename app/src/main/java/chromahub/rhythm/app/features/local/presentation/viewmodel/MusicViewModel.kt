@@ -7375,6 +7375,31 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // New functions for playlist management
+    /**
+     * Creates one playlist per folder. A playlist with the same name only receives the songs
+     * it does not have yet, so running this again is safe.
+     */
+    fun importFolderPlaylists(folders: List<Pair<String, List<Song>>>) {
+        _playlists.update { current ->
+            val result = current.toMutableList()
+            folders.forEach { (name, songs) ->
+                val index = result.indexOfFirst { !it.isDefault && it.name.equals(name, ignoreCase = true) }
+                if (index < 0) {
+                    result.add(Playlist(id = java.util.UUID.randomUUID().toString(), name = name, songs = songs))
+                } else {
+                    val existing = result[index]
+                    val have = existing.songs.map { it.id }.toSet()
+                    val missing = songs.filter { it.id !in have }
+                    if (missing.isNotEmpty()) {
+                        result[index] = existing.copy(songs = existing.songs + missing, dateModified = System.currentTimeMillis())
+                    }
+                }
+            }
+            result
+        }
+        savePlaylists(immediate = true)
+    }
+
     fun createPlaylist(
         name: String,
         songs: List<Song> = emptyList(),

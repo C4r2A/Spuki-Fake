@@ -3606,7 +3606,8 @@ private fun LocalNavigationContent(
                                 Toast.makeText(context, context.getString(R.string.added_to_queue, song.title), Toast.LENGTH_SHORT).show()
                             },
                             onSearch = { navController.navigate(Screen.Search.route) { launchSingleTop = true } },
-                            onCreatePlaylist = { name -> viewModel.createPlaylist(name) }
+                            onCreatePlaylist = { name -> viewModel.createPlaylist(name) },
+                            onImportFolders = { folders -> viewModel.importFolderPlaylists(folders) }
                         )
                     } else LibraryScreen(
                         songs = displaySongs,

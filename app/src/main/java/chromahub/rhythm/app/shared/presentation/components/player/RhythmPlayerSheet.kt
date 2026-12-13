@@ -360,6 +360,19 @@ fun RhythmPlayerSheet(
                 Box(
                     modifier = miniPlayerContainerModifier
                 ) {
+                    var showMiniSave by remember { mutableStateOf(false) }
+                    if (showMiniSave) {
+                        SpukiSaveSheet(
+                            song = song,
+                            playlists = playlists,
+                            isFavorite = isFavorite,
+                            onToggleFavorite = { onToggleFavorite() },
+                            onAdd = { onAddSongToPlaylist(song, it) },
+                            onRemove = { musicViewModel.removeSongFromPlaylist(song, it) {} },
+                            onNewPlaylist = { onShowCreatePlaylistDialog(song) },
+                            onDismiss = { showMiniSave = false }
+                        )
+                    }
                     MiniPlayer(
                         song = song,
                         isPlaying = isPlaying,
@@ -372,8 +385,8 @@ fun RhythmPlayerSheet(
                         isMediaLoading = isMediaLoading,
                         verticalDragEnabled = false,
                         deviceName = location?.name,
-                        isFavorite = isFavorite,
-                        onToggleFavorite = onToggleFavorite,
+                        isFavorite = isFavorite || playlists.any { p -> !p.isDefault && p.songs.any { it.id == song.id } },
+                        onToggleFavorite = { showMiniSave = true },
                         modifier = Modifier.fillMaxSize()
                     )
                 }

@@ -72,7 +72,8 @@ fun SpukiLibraryScreen(
     onPlayFrom: (List<Song>, Int) -> Unit,
     onAddToQueue: (Song) -> Unit,
     onSearch: () -> Unit,
-    onCreatePlaylist: (String) -> Unit
+    onCreatePlaylist: (String) -> Unit,
+    onImportFolders: (List<Pair<String, List<Song>>>) -> Unit
 ) {
     val context = LocalContext.current
     var tab by rememberSaveable(initialTab) {
@@ -89,6 +90,7 @@ fun SpukiLibraryScreen(
     var openFolder by rememberSaveable { mutableStateOf<String?>(null) }
     var allSongs by rememberSaveable { mutableStateOf(false) }
     var creating by remember { mutableStateOf(false) }
+    var importing by remember { mutableStateOf(false) }
     var hiding by remember { mutableStateOf<String?>(null) }
 
     val folders by produceState(emptyList<MusicFolder>(), songs) {
@@ -189,6 +191,15 @@ fun SpukiLibraryScreen(
                                 IconThumb(MaterialSymbolIcon("music_note"), SpukiGreen, Color.Black)
                             }
                         }
+                        item {
+                            LibraryRow(
+                                "Crear playlists desde carpetas",
+                                "Una playlist por cada carpeta de música",
+                                onClick = { importing = true }
+                            ) {
+                                IconThumb(RhythmIcons.Folder, Placeholder, SpukiGreen)
+                            }
+                        }
                         val others = playlists.filter { it.id != "1" }
                         val sorted = if (byName) others.sortedBy { it.name.lowercase() }
                         else others.sortedByDescending { it.dateModified }
@@ -245,6 +256,17 @@ fun SpukiLibraryScreen(
         )
     }
 
+    if (importing) {
+        FolderImportDialog(
+            folders = folders,
+            onDismiss = { importing = false },
+            onImport = { chosen ->
+                onImportFolders(chosen.map { it.name to it.songs.sortedBy { song -> song.dateAdded } })
+                importing = false
+            }
+        )
+    }
+
     if (creating) {
         CreatePlaylistDialog(
             onDismiss = { creating = false },
@@ -254,6 +276,51 @@ fun SpukiLibraryScreen(
             }
         )
     }
+}
+
+private val GENERIC_FOLDERS = setOf("music", "música", "download", "downloads", "descargas", "0")
+
+@Composable
+private fun FolderImportDialog(
+    folders: List<MusicFolder>,
+    onDismiss: () -> Unit,
+    onImport: (List<MusicFolder>) -> Unit
+) {
+    val sorted = remember(folders) { folders.sortedBy { it.name.lowercase() } }
+    var chosen by remember(folders) {
+        mutableStateOf(
+            folders.filter { it.songs.size > 1 && it.name.lowercase() !in GENERIC_FOLDERS }.map { it.path }.toSet()
+        )
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Elige las carpetas") },
+        text = {
+            LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                items(sorted) { folder ->
+                    val checked = folder.path in chosen
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { chosen = if (checked) chosen - folder.path else chosen + folder.path },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(checked = checked, onCheckedChange = null)
+                        Column(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp)) {
+                            Text(folder.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(songCount(folder.songs.size), color = Muted, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = chosen.isNotEmpty(), onClick = { onImport(folders.filter { it.path in chosen }) }) {
+                Text("Crear")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } }
+    )
 }
 
 @Composable
